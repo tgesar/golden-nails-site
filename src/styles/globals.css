@@ -2,22 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Utility Layer */
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+  ::selection { background: #C4A24A; color: #fff; }
+  :focus-visible { outline: 3px solid #C4A24A; outline-offset: 3px; border-radius: 6px; }
+  /* Room under the fixed navbar when jumping to #sections */
+  [id] { scroll-margin-top: 90px; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-semibold
+           transition duration-150 active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary { @apply bg-ink text-white hover:bg-brand-deep shadow-soft; }
+  .btn-gold { @apply bg-brand text-ink hover:brightness-95 shadow-soft; }
+  .btn-ghost { @apply border border-ink/15 bg-white/60 text-ink hover:bg-white hover:border-ink/30; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[.2em] text-brand-deep; }
+  .section-title { @apply font-display text-3xl md:text-5xl font-semibold tracking-tight text-ink; }
+  .card { @apply rounded-3xl bg-white border border-ink/5 shadow-soft; }
+  .field {
+    @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base
+           placeholder:text-ink/35 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/20;
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
 @layer utilities {
-  .text-gold-500 {
-    color: #FFD700;
-  }
+  .text-gold-500 { color: #FFD700; }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+}
 
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-8px);
-    }
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

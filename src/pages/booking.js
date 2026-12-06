@@ -1,6 +1,7 @@
 // src/pages/booking.js
 import Head from 'next/head';
 import BookingFormCompact from '@/components/BookingFormCompact';
+import PageHeader from '@/components/PageHeader';
 
 export default function Booking() {
   return (
@@ -9,21 +10,15 @@ export default function Booking() {
         <title>Book an Appointment | Golden Nails</title>
       </Head>
 
-      <section className="bg-[#FAF8F3] min-h-screen pt-28 pb-20">
-        <div className="max-w-3xl mx-auto px-6">
-          <div className="mb-8">
-            <h1
-              className="text-3xl md:text-4xl font-semibold"
-              style={{ fontFamily: 'Playfair Display, serif', color: '#C4A24A' }}
-            >
-              Book an Appointment
-            </h1>
-            <p className="mt-2 text-[#121212]/70">
+      <section className="pt-28 md:pt-36 pb-10">
+        <div className="max-w-3xl mx-auto px-5 sm:px-6">
+          <div className="mb-10">
+            <PageHeader eyebrow="Reserve your spot" title="Book an appointment">
               Choose a date, pick a time, and confirm your details. Availability updates in real time.
-            </p>
+            </PageHeader>
           </div>
 
-          <div className="bg-white rounded-3xl shadow-sm border border-neutral-100 p-7 md:p-9">
+          <div className="card p-6 md:p-10">
             <BookingFormCompact />
           </div>
         </div>

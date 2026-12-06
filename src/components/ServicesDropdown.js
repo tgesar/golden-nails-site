@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const servicesData = {
   'Manicure/Pedicure': {
@@ -57,47 +59,50 @@ const servicesData = {
   },
 };
 
+
+
+// Category tabs with the first one open, so prices are visible right away.
 export default function ServicesDropdown() {
-  const [selectedCategory, setSelectedCategory] = useState('');
+  const categories = Object.keys(servicesData);
+  const [selected, setSelected] = useState(categories[0]);
+  const current = servicesData[selected];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-      <div className="mb-6">
-        <select
-          className="w-full p-3 border border-gray-300 rounded-md text-lg focus:ring-2 focus:ring-yellow-500"
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-        >
-          <option value="">Select a Service Category</option>
-          {Object.keys(servicesData).map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
+    <div className="max-w-4xl mx-auto">
+      <div role="tablist" aria-label="Service categories" className="flex gap-2 overflow-x-auto no-scrollbar pb-2 justify-start md:justify-center">
+        {categories.map((c) => (
+          <button key={c} role="tab" aria-selected={selected === c} onClick={() => setSelected(c)}
+            className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-medium transition active:scale-[.97] ${
+              selected === c ? 'bg-ink text-white border-ink' : 'bg-white text-ink/70 border-ink/10 hover:border-brand hover:text-ink'
+            }`}>
+            {c}
+          </button>
+        ))}
       </div>
 
-      {selectedCategory && (
-        <div className="bg-white p-6 rounded-lg shadow-lg">
-          <h3 className="text-2xl font-semibold mb-2 text-yellow-600 text-center sm:text-left">
-            {selectedCategory}
-          </h3>
-          <p className="text-black mb-4 text-center sm:text-left">
-            {servicesData[selectedCategory].description}
-          </p>
-          <ul className="space-y-3 text-black">
-            {servicesData[selectedCategory].services.map((service, index) => (
-              <li
-                key={index}
-                className="flex flex-col sm:flex-row justify-between sm:items-center border-b pb-2"
-              >
-                <span>{service.name}</span>
-                <span>{service.price}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="card mt-6 p-6 md:p-10">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={selected} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+            <h3 className="font-display text-2xl md:text-3xl font-semibold">{selected}</h3>
+            <p className="mt-1 text-ink/60">{current.description}</p>
+
+            <ul className="mt-6 divide-y divide-ink/10">
+              {current.services.map((s) => (
+                <li key={s.name} className="flex items-baseline gap-4 py-3.5">
+                  <span className="text-[17px]">{s.name}</span>
+                  <span aria-hidden className="flex-1 border-b border-dotted border-ink/20 translate-y-[-4px]" />
+                  <span className="font-semibold tabular-nums">{s.price}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+              <p className="text-sm text-ink/55">Prices include tax. A “+” means the final price depends on the service.</p>
+              <Link href="/booking" className="btn btn-primary">Book this service</Link>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

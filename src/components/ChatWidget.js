@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { FaCommentDots, FaTimes, FaPaperPlane } from 'react-icons/fa';
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -47,51 +48,60 @@ export default function ChatWidget() {
       {/* Toggle Button */}
       <button
         onClick={() => setOpen(!open)}
-        className="fixed bottom-5 right-5 z-50 rounded-full shadow-lg px-4 py-3 bg-black text-white hover:opacity-90 transition"
-        aria-label="Open chat"
+        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-ink px-5 h-14 text-white shadow-lift hover:bg-brand-deep transition active:scale-95"
+        aria-label={open ? 'Close chat' : 'Open chat'}
+        aria-expanded={open}
       >
-        {open ? 'Close Chat' : 'Chat'}
+        {open ? <FaTimes /> : <FaCommentDots className="text-lg" />}
+        <span className="text-[15px] font-semibold">{open ? 'Close' : 'Ask us'}</span>
       </button>
 
       {/* Panel */}
       {open && (
-        <div className="fixed bottom-20 right-5 z-50 w-[90vw] max-w-sm bg-white rounded-xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
-          <div className="bg-black text-white px-4 py-3 text-sm font-semibold">
-            Golden Nails Assistant
+        <div className="fixed bottom-24 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-white rounded-3xl shadow-lift border border-ink/10 flex flex-col overflow-hidden">
+          <div className="bg-ink text-white px-5 py-4">
+            <p className="font-display text-lg leading-none">Golden Nails Assistant</p>
+            <p className="text-xs text-white/60 mt-1">Hours, services, prices and booking</p>
           </div>
 
-          <div className="p-3 h-80 overflow-y-auto space-y-3">
+          <div className="p-4 h-80 overflow-y-auto space-y-3 bg-cream/60">
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`max-w-[85%] px-3 py-2 rounded-md text-sm leading-relaxed ${
+                className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-[15px] leading-relaxed ${
                   m.role === 'assistant'
-                    ? 'bg-gray-100 text-gray-800'
-                    : 'bg-[#fff0d9] text-gray-800 ml-auto'
+                    ? 'bg-white border border-ink/10 text-ink rounded-bl-md'
+                    : 'bg-brand-soft text-ink ml-auto rounded-br-md'
                 }`}
               >
                 {m.content}
               </div>
             ))}
             {loading && (
-              <div className="text-xs text-gray-500">Assistant is typing…</div>
+              <div className="flex gap-1.5 px-2 py-1" aria-label="Assistant is typing">
+                {[0, 1, 2].map((d) => (
+                  <span key={d} className="h-2 w-2 rounded-full bg-ink/40" style={{ animation: 'dot 1.2s infinite', animationDelay: `${d * 0.2}s` }} />
+                ))}
+              </div>
             )}
             <div ref={endRef} />
           </div>
 
-          <form onSubmit={sendMessage} className="border-t border-gray-200 p-2 flex gap-2">
+          <form onSubmit={sendMessage} className="border-t border-ink/10 p-3 flex gap-2 bg-white">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about services, hours, booking…"
-              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="field !py-2.5 flex-1"
+              aria-label="Your message"
             />
             <button
               type="submit"
               disabled={loading}
-              className="bg-black text-white text-sm px-3 py-2 rounded-md disabled:opacity-60"
+              aria-label="Send"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-white hover:bg-brand-deep disabled:opacity-50 transition"
             >
-              Send
+              <FaPaperPlane />
             </button>
           </form>
         </div>

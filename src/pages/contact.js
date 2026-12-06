@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import Head from 'next/head';
+import PageHeader from '@/components/PageHeader';
 import {
   FaEnvelope, FaPhoneAlt, FaFacebookF, FaMapMarkerAlt, FaClock,
 } from 'react-icons/fa';
@@ -50,21 +52,13 @@ export default function Contact() {
   };
 
   return (
-    <div className="relative min-h-screen">
-      {/* soft background */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#FAF8F3_0%,#ffffff_100%)]" />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="text-center mb-10">
-          <h1
-            className="text-4xl md:text-5xl font-semibold"
-            style={{ color: '#C4A24A', fontFamily: 'Playfair Display, serif' }}
-          >
-            Contact Us
-          </h1>
-          <p className="mt-3 text-neutral-700">
+    <div className="relative">
+      <Head><title>Contact | Golden Nails</title></Head>
+      <div className="relative max-w-6xl mx-auto px-5 sm:px-6 pt-28 md:pt-36 pb-10">
+        <div className="mb-12">
+          <PageHeader eyebrow="Say hello" title="Contact us">
             Have a question or special request? Send us a message or reach us directly.
-          </p>
+          </PageHeader>
         </div>
 
         {/* 2-column: form + info card */}
@@ -72,65 +66,65 @@ export default function Contact() {
           {/* FORM */}
           <form
             onSubmit={handleSubmit}
-            className="bg-white/90 backdrop-blur-sm border border-neutral-200 rounded-3xl shadow-sm p-6 md:p-8 space-y-5"
+            className="card p-6 md:p-8 space-y-5"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1">First Name</label>
+                <label className="block text-sm font-semibold text-ink mb-1.5">First Name</label>
                 <input
                   type="text"
                   name="firstName"
                   value={form.firstName}
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C4A24A]"
+                  className="field"
                   placeholder="Jane"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1">Last Name</label>
+                <label className="block text-sm font-semibold text-ink mb-1.5">Last Name</label>
                 <input
                   type="text"
                   name="lastName"
                   value={form.lastName}
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C4A24A]"
+                  className="field"
                   placeholder="Doe"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">Email</label>
+              <label className="block text-sm font-semibold text-ink mb-1.5">Email</label>
               <input
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C4A24A]"
+                className="field"
                 placeholder="you@example.com"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">Subject</label>
+              <label className="block text-sm font-semibold text-ink mb-1.5">Subject</label>
               <input
                 type="text"
                 name="subject"
                 value={form.subject}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C4A24A]"
+                className="field"
                 placeholder="Booking question, special request, etc."
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">Message</label>
+              <label className="block text-sm font-semibold text-ink mb-1.5">Message</label>
               <textarea
                 name="message"
                 rows="6"
                 value={form.message}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-neutral-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C4A24A]"
+                className="field"
                 placeholder="Write your message here..."
               />
             </div>
@@ -150,39 +144,39 @@ export default function Contact() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-[#121212] text-white py-3 font-medium hover:opacity-90 transition disabled:opacity-60"
+              className="btn btn-primary w-full"
             >
               {loading ? 'Sending…' : 'Send Message'}
             </button>
           </form>
 
           {/* INFO CARD */}
-          <div className="bg-white/90 backdrop-blur-sm border border-neutral-200 rounded-3xl shadow-sm p-6 md:p-8">
-            <h2 className="text-2xl font-semibold text-center mb-6">Contact Details</h2>
+          <div className="card p-6 md:p-8">
+            <h2 className="font-display text-2xl font-semibold mb-6">Contact details</h2>
             <div className="space-y-4 text-neutral-800">
               <div className="flex items-center gap-3">
-                <FaEnvelope className="text-orange-600" />
+                <FaEnvelope className="text-brand-deep" />
                 <span>goldennailsgv@gmail.com</span>
               </div>
               <div className="flex items-center gap-3">
-                <FaPhoneAlt className="text-orange-600" />
+                <FaPhoneAlt className="text-brand-deep" />
                 <span>(763) 746-4049</span>
               </div>
               <a
                 href="https://www.facebook.com/golden.nails.96"
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 text-blue-600 hover:underline"
+                className="flex items-center gap-3 hover:text-brand-deep"
               >
-                <FaFacebookF className="text-orange-600" />
+                <FaFacebookF className="text-brand-deep" />
                 <span>Facebook Page</span>
               </a>
               <div className="flex items-center gap-3">
-                <FaMapMarkerAlt className="text-orange-600" />
+                <FaMapMarkerAlt className="text-brand-deep" />
                 <span>7752 Hwy 55, Golden Valley, MN 55427</span>
               </div>
               <div className="flex items-start gap-3">
-                <FaClock className="text-orange-600 mt-1" />
+                <FaClock className="text-brand-deep mt-1" />
                 <div className="space-y-1">
                   <div>Mon–Fri: 10 AM–8 PM</div>
                   <div>Sat: 9 AM–6 PM</div>
@@ -195,7 +189,7 @@ export default function Contact() {
             <div className="mt-6">
               <iframe
                 title="Golden Nails Map"
-                className="w-full h-56 rounded-xl border border-neutral-200"
+                className="w-full h-56 rounded-2xl border border-ink/10"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 src="https://www.google.com/maps?q=7752%20Hwy%2055,%20Golden%20Valley,%20MN%2055427&output=embed"

@@ -1,8 +1,32 @@
 // src/pages/index.js
 import Head from 'next/head';
+import Link from 'next/link';
+import Image from 'next/image';
+import { FaRegHeart, FaRegCalendarCheck, FaRegClock, FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa';
 import Hero from '@/components/Hero';
+import Reveal from '@/components/Reveal';
+import OpenStatus from '@/components/OpenStatus';
 import ServicesDropdown from '@/components/ServicesDropdown';
 import TestimonialsCarousel from '@/components/TestimonialsCarousel';
+import HoursList from '@/components/HoursList';
+
+// Photos shown on the home page (files live in /public/images).
+const work = [
+  ['interior9.png', 'Pink nails with a rose tattoo'],
+  ['interior11.png', 'Black French tip nails'],
+  ['interior10.png', 'Deep red nails'],
+  ['interior12.png', 'Nude nails with a heart'],
+  ['interior13.png', 'Navy and silver nails'],
+  ['interior14.png', 'Glitter holiday nails'],
+];
+// [file, alt text, grid span on desktop]
+const salon = [
+  ['interior3.png', 'Pedicure chairs and shop floor', 'md:col-span-2 md:row-span-2'],
+  ['interior1.png', 'Vanity with orchids', ''],
+  ['interior6.png', 'OPI polish display', ''],
+  ['interior5.png', 'Spa pedicure chair', ''],
+  ['interior8.png', 'Pedicure row with bubble wall', ''],
+];
 
 export default function Home() {
   const siteUrl = 'https://goldennailsmn.com'; // change if your final domain differs
@@ -64,139 +88,133 @@ export default function Home() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
-
-        {/* Elegant, modern fonts */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
-          rel="stylesheet"
-        />
       </Head>
 
-      {/* Cream background, charcoal text, soft gold accents */}
-      <div className="min-h-screen bg-[#FAF8F3] text-[#121212]">
+      <div className="bg-cream text-ink">
         {/* HERO */}
-        <section className="relative">
-          <Hero />
+        <Hero />
+
+        {/* WHY US */}
+        <section className="px-5 sm:px-8">
+          <div className="max-w-5xl mx-auto grid gap-3 sm:grid-cols-3">
+            {[
+              [FaRegHeart, 'Family-owned since 2008', 'A tight-knit local team that treats you like family.'],
+              [FaRegCalendarCheck, 'Book online 24/7', 'Pick your time with live availability, no calls needed.'],
+              [FaRegClock, 'Walk-ins welcome', 'Stop by anytime during open hours. Weekends fill up fast.'],
+            ].map(([Icon, title, text], i) => (
+              <Reveal key={title} delay={i * 0.07}>
+                <div className="flex gap-4 rounded-2xl bg-white border border-ink/5 shadow-soft p-5 h-full">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-deep"><Icon /></span>
+                  <div><p className="font-semibold">{title}</p><p className="text-sm text-ink/60 mt-0.5">{text}</p></div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </section>
 
-        {/* Divider */}
-        <div className="max-w-7xl mx-auto px-6">
-          <hr className="border-t border-neutral-200 my-10" />
-        </div>
+        {/* SERVICES */}
+        <section id="services" className="px-5 sm:px-8 pt-24">
+          <div className="max-w-6xl mx-auto">
+            <Reveal className="text-center mb-10">
+              <p className="eyebrow mb-3">The menu</p>
+              <h2 className="section-title">Services &amp; prices</h2>
+              <p className="mt-4 text-lg text-ink/60">Pick a category to see everything we offer.</p>
+            </Reveal>
+            <ServicesDropdown />
+          </div>
+        </section>
 
-        {/* HOURS + COLLAGE — premium, restrained */}
-        <section className="px-6">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid lg:grid-cols-[1.1fr,0.8fr,1.1fr] gap-8 items-center">
-              {/* Left collage */}
-              <div className="grid grid-cols-2 gap-4">
-                {['interior1','interior2','interior3','interior4'].map((n) => (
-                  <div
-                    key={n}
-                    className="overflow-hidden rounded-2xl bg-white shadow-sm border border-neutral-100"
-                  >
-                    <img
-                      src={`/images/${n}.png`}
-                      alt={n}
-                      className="w-full h-48 md:h-56 object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                ))}
+        {/* OUR WORK */}
+        <section className="pt-24">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="eyebrow mb-3">Our work</p>
+                <h2 className="section-title">Fresh from the chair</h2>
               </div>
+              <Link href="/booking" className="btn btn-ghost">Book yours</Link>
+            </Reveal>
+          </div>
+          <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory px-5 sm:px-8 pb-2 lg:justify-center">
+            {work.map(([src, alt]) => (
+              <div key={src} className="relative shrink-0 snap-center w-[68vw] sm:w-64 aspect-[3/4] overflow-hidden rounded-3xl shadow-soft bg-brand-soft group">
+                <Image src={`/images/${src}`} alt={alt} fill sizes="(max-width: 640px) 68vw, 256px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              </div>
+            ))}
+          </div>
+        </section>
 
-              {/* Hours card */}
-              <div className="bg-white rounded-3xl shadow-sm border border-neutral-100 p-8 lg:p-10">
-                <h2
-                  className="text-3xl md:text-4xl font-semibold mb-6 text-center"
-                  style={{ fontFamily: 'Playfair Display, serif', color: '#C4A24A' }}
-                >
-                  Open Hours
-                </h2>
+        {/* THE SALON */}
+        <section className="px-5 sm:px-8 pt-24">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="text-center mb-10">
+              <p className="eyebrow mb-3">The salon</p>
+              <h2 className="section-title">Relax. We've got this.</h2>
+            </Reveal>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 md:auto-rows-[190px]">
+              {salon.map(([src, alt, span]) => (
+                <Reveal key={src} className={`relative overflow-hidden rounded-3xl bg-brand-soft shadow-soft aspect-[4/5] md:aspect-auto ${span}`}>
+                  <Image src={`/images/${src}`} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-500 hover:scale-105" />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                <div className="space-y-4 text-center font-medium">
-                  <p className="whitespace-nowrap"><span className="text-black-500">Monday:</span> 10:00 am – 8:00 pm</p>
-                  <p className="whitespace-nowrap"><span className="text-black-500">Tuesday:</span> 10:00 am – 8:00 pm</p>
-                  <p className="whitespace-nowrap"><span className="text-black-500">Wednesday:</span> 10:00 am – 8:00 pm</p>
-                  <p className="whitespace-nowrap"><span className="text-black-500">Thursday:</span> 10:00 am – 8:00 pm</p>
-                  <p className="whitespace-nowrap"><span className="text-black-500">Friday:</span> 10:00 am – 8:00 pm</p>
-                  <p className="whitespace-nowrap"><span className="text-black-500">Saturday:</span> 9:00 am – 6:00 pm</p>
-                  <p className="whitespace-nowrap"><span className="text-black-500">Sunday:</span> 12:00 pm – 5:00 pm</p>
+        {/* HOURS + VISIT */}
+        <section className="px-5 sm:px-8 pt-24">
+          <div className="max-w-5xl mx-auto grid gap-5 md:grid-cols-2">
+            <Reveal>
+              <div className="card p-8 h-full">
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <h2 className="font-display text-2xl md:text-3xl font-semibold">Open hours</h2>
+                  <OpenStatus className="!bg-brand-soft/60" />
+                </div>
+                <HoursList />
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="card p-8 h-full flex flex-col">
+                <h2 className="font-display text-2xl md:text-3xl font-semibold mb-5">Visit us</h2>
+                <ul className="space-y-4 text-[17px]">
+                  <li className="flex gap-3"><FaMapMarkerAlt className="mt-1.5 text-brand-deep shrink-0" /> 7752 Hwy 55, Golden Valley, MN 55427</li>
+                  <li className="flex gap-3"><FaPhoneAlt className="mt-1.5 text-brand-deep shrink-0" /> <a href="tel:+17637464049" className="hover:text-brand-deep">(763) 746-4049</a></li>
+                </ul>
+                <div className="mt-auto pt-8 flex flex-wrap gap-3">
+                  <Link href="/location" className="btn btn-primary">Get directions</Link>
+                  <a href="tel:+17637464049" className="btn btn-ghost">Call us</a>
                 </div>
               </div>
-
-              {/* Right collage */}
-              <div className="grid grid-cols-2 gap-4">
-                {['interior5','interior6','interior7','interior8'].map((n) => (
-                  <div
-                    key={n}
-                    className="overflow-hidden rounded-2xl bg-white shadow-sm border border-neutral-100"
-                  >
-                    <img
-                      src={`/images/${n}.png`}
-                      alt={n}
-                      className="w-full h-48 md:h-56 object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* Section break */}
-        <div className="max-w-7xl mx-auto px-6">
-          <hr className="border-t border-neutral-200 my-16" />
-        </div>
-
-        {/* SERVICES — white card, gold heading, subtle copy */}
-        <section className="px-6">
+        {/* TESTIMONIALS */}
+        <section className="px-5 sm:px-8 pt-24">
           <div className="max-w-6xl mx-auto">
-            <div className="bg-white rounded-3xl shadow-sm border border-neutral-100 p-6 md:p-10">
-              <div className="text-center mb-8">
-                <h2
-                  className="text-3xl md:text-4xl font-semibold"
-                  style={{ fontFamily: 'Playfair Display, serif', color: '#C4A24A' }}
-                >
-                  Our Services
-                </h2>
-                <p className="text-black mt-3">
-                  Explore our full menu. Clean, simple, and easy to browse.
-                </p>
-              </div>
-
-              {/* Force black text for all subheaders & prices */}
-              <div className="text-black">
-                <ServicesDropdown />
-              </div>
-            </div>
+            <Reveal className="text-center mb-10">
+              <p className="eyebrow mb-3">Reviews</p>
+              <h2 className="section-title">What our clients say</h2>
+            </Reveal>
+            <TestimonialsCarousel />
           </div>
         </section>
 
-        {/* Section break */}
-        <div className="max-w-7xl mx-auto px-6">
-          <hr className="border-t border-neutral-200 my-16" />
-        </div>
-
-        {/* TESTIMONIALS — luxe card */}
-        <section className="px-6 pb-16">
-          <div className="max-w-6xl mx-auto">
-            <div className="bg-white rounded-3xl shadow-sm border border-neutral-100 p-6 md:p-10">
-              <div className="text-center mb-8">
-                <h2
-                  className="text-3xl md:text-4xl font-semibold"
-                  style={{ fontFamily: 'Playfair Display, serif', color: '#C4A24A' }}
-                >
-                  What Our Clients Say
-                </h2>
-                <p className="text-neutral-600 mt-3">
-                  Real words from happy customers.
-                </p>
+        {/* FINAL CTA */}
+        <section className="px-5 sm:px-8 pt-24">
+          <Reveal>
+            <div className="max-w-5xl mx-auto rounded-[2rem] bg-ink text-white text-center px-6 py-14 md:py-20 relative overflow-hidden">
+              <div aria-hidden className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
+              <h2 className="relative font-display text-3xl md:text-5xl font-semibold">Ready for fresh nails?</h2>
+              <p className="relative mt-4 text-white/70 text-lg">Book in under a minute, or walk in today.</p>
+              <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+                <Link href="/booking" className="btn btn-gold text-lg !px-8 !py-4">Book an appointment</Link>
+                <a href="tel:+17637464049" className="btn border border-white/25 text-white hover:bg-white/10 text-lg !px-8 !py-4">Call (763) 746-4049</a>
               </div>
-              <TestimonialsCarousel />
             </div>
-          </div>
+          </Reveal>
         </section>
       </div>
     </>

@@ -1,6 +1,7 @@
 // src/pages/faq.js
 import React, { useMemo, useState } from 'react';
 import Head from 'next/head';
+import PageHeader from '@/components/PageHeader';
 
 export default function FAQ() {
   const faqs = [
@@ -91,20 +92,12 @@ export default function FAQ() {
         />
       </Head>
 
-      <div className="relative min-h-screen">
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#FAF8F3_0%,#ffffff_100%)]" />
-
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-16">
-          <div className="text-center mb-10">
-            <h1
-              className="text-4xl md:text-5xl font-semibold"
-              style={{ color: '#C4A24A', fontFamily: 'Playfair Display, serif' }}
-            >
-              Frequently Asked Questions
-            </h1>
-            <p className="mt-3 text-neutral-700">
+      <div className="relative">
+        <div className="relative max-w-3xl mx-auto px-5 sm:px-6 pt-28 md:pt-36 pb-10">
+          <div className="mb-12">
+            <PageHeader eyebrow="Help" title="Frequently asked questions">
               Quick answers to the things we’re asked most.
-            </p>
+            </PageHeader>
           </div>
 
           <div className="space-y-4">
@@ -113,22 +106,19 @@ export default function FAQ() {
               return (
                 <div
                   key={i}
-                  className="rounded-2xl bg-white/90 backdrop-blur-sm border border-neutral-200 shadow-sm transition hover:shadow-md"
+                  className={`rounded-2xl bg-white border shadow-soft transition ${isOpen ? 'border-brand/60' : 'border-ink/5 hover:border-ink/15'}`}
                 >
                   <button
                     onClick={() => toggle(i)}
-                    className="w-full flex items-center justify-between p-5 text-left"
+                    className="w-full flex items-center justify-between gap-4 p-5 md:p-6 text-left min-h-[64px]"
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${i}`}
                   >
-                    <span
-                      className="text-lg font-semibold"
-                      style={{ color: '#C4A24A' }}
-                    >
+                    <span className="text-[17px] md:text-lg font-semibold text-ink">
                       {item.question}
                     </span>
                     <svg
-                      className={`h-5 w-5 transition-transform duration-200 ${
+                      className={`h-5 w-5 shrink-0 text-brand-deep transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                       viewBox="0 0 20 20"
@@ -149,7 +139,7 @@ export default function FAQ() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 pb-5 text-neutral-800 leading-relaxed">
+                      <div className="px-5 md:px-6 pb-6 text-ink/70 leading-relaxed">
                         {item.answer}
                       </div>
                     </div>
@@ -159,9 +149,9 @@ export default function FAQ() {
             })}
           </div>
 
-          <p className="text-center text-sm text-neutral-500 mt-10">
+          <p className="text-center text-ink/55 mt-10">
             Still have questions?{' '}
-            <a href="/contact" className="underline hover:opacity-80">
+            <a href="/contact" className="underline decoration-brand underline-offset-4 hover:text-ink">
               Contact us
             </a>{' '}
             and we’ll be happy to help.
