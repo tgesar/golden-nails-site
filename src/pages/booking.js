@@ -1,14 +1,12 @@
 // src/pages/booking.js
-import Head from 'next/head';
+import Seo from '@/components/Seo';
 import BookingFormCompact from '@/components/BookingFormCompact';
 import PageHeader from '@/components/PageHeader';
 
 export default function Booking() {
   return (
     <>
-      <Head>
-        <title>Book an Appointment | Golden Nails</title>
-      </Head>
+      <Seo title="Book an Appointment | Golden Nails Golden Valley, MN" description="Book your manicure, pedicure, full set or waxing online in under a minute. Live availability at Golden Nails in Golden Valley, MN." path="/booking" />
 
       <section className="pt-28 md:pt-36 pb-10">
         <div className="max-w-3xl mx-auto px-5 sm:px-6">

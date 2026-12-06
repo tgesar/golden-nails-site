@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Head from 'next/head';
 import Reveal from '@/components/Reveal';
 import PageHeader from '@/components/PageHeader';
+import Seo from '@/components/Seo';
 
 export default function About() {
   return (
     <>
-      <Head><title>About Us | Golden Nails</title></Head>
+      <Seo title="About Us | Golden Nails Golden Valley" description="Golden Nails is a family-owned nail salon serving Golden Valley, MN since 2008. Meet our team and see what makes us different." path="/about" />
       <section className="pt-28 md:pt-36 pb-10 px-5 sm:px-8">
         <PageHeader eyebrow="Our story" title="A family salon, since 2008">
           Proudly serving the Golden Valley community.

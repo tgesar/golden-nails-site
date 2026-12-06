@@ -1,14 +1,14 @@
 import React from 'react';
-import Head from 'next/head';
 import { FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa';
 import PageHeader from '@/components/PageHeader';
+import Seo from '@/components/Seo';
 import HoursList from '@/components/HoursList';
 import OpenStatus from '@/components/OpenStatus';
 
 export default function Location() {
   return (
     <>
-      <Head><title>Location | Golden Nails</title></Head>
+      <Seo title="Location & Hours | Golden Nails Golden Valley, MN" description="Find Golden Nails at 7752 Hwy 55, Golden Valley, MN 55427. See opening hours, get directions, or call (763) 746-4049." path="/location" />
       <section className="pt-28 md:pt-36 pb-10 px-5 sm:px-8">
         <PageHeader eyebrow="Find us" title="Our location">
           7752 Hwy 55, Golden Valley, MN 55427

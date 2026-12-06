@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Head from 'next/head';
+import Seo from '@/components/Seo';
 import PageHeader from '@/components/PageHeader';
 import {
   FaEnvelope, FaPhoneAlt, FaFacebookF, FaMapMarkerAlt, FaClock,
@@ -53,7 +53,7 @@ export default function Contact() {
 
   return (
     <div className="relative">
-      <Head><title>Contact | Golden Nails</title></Head>
+      <Seo title="Contact Golden Nails | Golden Valley, MN" description="Questions or special requests? Call (763) 746-4049, email goldennailsgv@gmail.com, or send us a message. Golden Nails, 7752 Hwy 55, Golden Valley." path="/contact" />
       <div className="relative max-w-6xl mx-auto px-5 sm:px-6 pt-28 md:pt-36 pb-10">
         <div className="mb-12">
           <PageHeader eyebrow="Say hello" title="Contact us">

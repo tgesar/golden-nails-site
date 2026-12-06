@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import Head from 'next/head';
 import PageHeader from '@/components/PageHeader';
+import { SITE_URL, OG_IMAGE } from '@/utils/site';
 
 export default function FAQ() {
   const faqs = [
@@ -80,7 +81,11 @@ export default function FAQ() {
   return (
     <>
       <Head>
-        <title>FAQ | Golden Nails</title>
+        <title>FAQ | Golden Nails Golden Valley, MN</title>
+        <link rel="canonical" href={`${SITE_URL}/faq`} />
+        <meta property="og:title" content="FAQ | Golden Nails Golden Valley, MN" />
+        <meta property="og:url" content={`${SITE_URL}/faq`} />
+        <meta property="og:image" content={OG_IMAGE} />
         <meta
           name="description"
           content="Answers to the most common questions about Golden Nails in Golden Valley—walk-ins, booking, payments, running late, group bookings, and more."

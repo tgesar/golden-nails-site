@@ -9,6 +9,7 @@ import OpenStatus from '@/components/OpenStatus';
 import ServicesDropdown from '@/components/ServicesDropdown';
 import TestimonialsCarousel from '@/components/TestimonialsCarousel';
 import HoursList from '@/components/HoursList';
+import { SITE_URL, OG_IMAGE } from '@/utils/site';
 
 // Photos shown on the home page (files live in /public/images).
 const work = [
@@ -29,8 +30,8 @@ const salon = [
 ];
 
 export default function Home() {
-  const siteUrl = 'https://goldennailsmn.com'; // change if your final domain differs
-  const ogImage = `${siteUrl}/images/og-image.jpg`; // add this image to your /public/images
+  const siteUrl = SITE_URL;
+  const ogImage = OG_IMAGE;
 
   const schema = {
     "@context": "https://schema.org",
@@ -78,6 +79,7 @@ export default function Home() {
         <meta property="og:image" content={ogImage} />
 
         {/* Optional Twitter card */}
+        <meta property="og:site_name" content="Golden Nails" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Golden Nails | Golden Valley, MN" />
         <meta name="twitter:description" content="Luxury manicures, pedicures & waxing. Book online 24/7." />
