@@ -2,57 +2,56 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import OpenStatus from './OpenStatus';
+import { photos } from '@/utils/images';
+
+const ease = [0.2, 0.8, 0.2, 1];
 
 export default function Hero() {
   const reduce = useReducedMotion();
   const rise = (i) => (reduce ? {} : {
-    initial: { opacity: 0, y: 20 },
+    initial: { opacity: 0, y: 16 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay: 0.08 * i, ease: [0.2, 0.8, 0.2, 1] },
+    transition: { duration: 0.5, delay: 0.06 * i, ease },
+  });
+  // Photos wipe in from the bottom instead of just fading.
+  const wipe = (delay) => (reduce ? {} : {
+    initial: { clipPath: 'inset(100% 0% 0% 0%)' },
+    animate: { clipPath: 'inset(0% 0% 0% 0%)' },
+    transition: { duration: 0.8, delay, ease },
   });
 
   return (
-    <section className="relative overflow-hidden pt-28 md:pt-32 pb-16 md:pb-24">
-      {/* soft gold glow behind everything */}
-      <div aria-hidden className="pointer-events-none absolute -top-40 -right-40 h-[560px] w-[560px] rounded-full bg-brand/20 blur-3xl" />
-
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1.05fr,0.95fr] gap-12 lg:gap-16 items-center">
+    <section className="relative overflow-hidden pt-28 md:pt-36 pb-16 md:pb-24">
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1.05fr,0.95fr] gap-14 lg:gap-16 items-center">
         <div>
-          <motion.p {...rise(0)} className="eyebrow mb-5">Family-owned · Golden Valley, MN · Since 2008</motion.p>
-          <motion.h1 {...rise(1)} className="font-display text-[2.7rem] sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight">
-            Premium nail care,<br />
-            <span className="text-brand-deep">where beauty meets precision.</span>
+          <motion.h1 {...rise(0)} className="font-display text-[2.6rem] sm:text-6xl lg:text-[4.25rem] font-semibold leading-[1.05] tracking-tight">
+            Golden Valley’s family nail salon <span className="text-brand-deep whitespace-nowrap">since 2008.</span>
           </motion.h1>
-          <motion.p {...rise(2)} className="mt-6 max-w-xl text-lg text-ink/65 leading-relaxed">
-            Manicures, pedicures, full sets and waxing from a team that treats you like family. Book online anytime, or just walk in.
+          <motion.p {...rise(1)} className="mt-6 max-w-xl text-lg text-ink/75 leading-relaxed">
+            Manicures, pedicures, full sets and waxing at 7752 Hwy 55. Book online in under a minute, or just walk in.
           </motion.p>
 
-          <motion.div {...rise(3)} className="mt-9 flex flex-wrap gap-3">
+          <motion.div {...rise(2)} className="mt-9 flex flex-col sm:flex-row gap-3">
             <Link href="/booking" className="btn btn-primary text-lg !px-8 !py-4">Book an appointment</Link>
-            <a href="#services" className="btn btn-ghost text-lg !px-8 !py-4">See services &amp; prices</a>
+            <a href="#services" className="btn btn-ghost text-lg !px-8 !py-4">See prices</a>
           </motion.div>
 
-          <motion.div {...rise(4)} className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div {...rise(3)} className="mt-7">
             <OpenStatus />
-            <span className="inline-flex items-center rounded-full bg-white/80 border border-ink/10 px-3.5 py-1.5 text-sm font-medium">Walk-ins welcome</span>
           </motion.div>
         </div>
 
-        {/* image stack: storefront + recent work */}
-        <motion.div {...(reduce ? {} : { initial: { opacity: 0, scale: 0.97 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.8, ease: [0.2, 0.8, 0.2, 1] } })}
-          className="relative mx-auto w-full max-w-[460px] lg:max-w-none">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2rem] shadow-lift bg-brand-soft">
-            <Image src="/images/hero.png" alt="Golden Nails storefront in Golden Valley" fill priority
-              sizes="(max-width: 1024px) 90vw, 520px" className="object-cover" />
-          </div>
-          <div className="absolute -bottom-6 -left-4 sm:-left-8 w-32 sm:w-40 aspect-[3/4] overflow-hidden rounded-2xl border-4 border-cream shadow-lift">
-            <Image src="/images/interior11.png" alt="Nail art by our team" fill sizes="160px" className="object-cover" />
-          </div>
-          <div className="absolute -top-2 -right-1 sm:-right-4 rounded-2xl bg-white shadow-lift px-4 py-3 text-sm">
-            <p className="font-semibold">Book online 24/7</p>
-            <p className="text-ink/55">Live availability</p>
-          </div>
-        </motion.div>
+        {/* Recent work first, with the storefront so people recognize the place. */}
+        <div className="relative mx-auto w-full max-w-[460px] lg:max-w-none pb-8 pl-6 sm:pl-10">
+          <motion.div {...wipe(0.1)} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift bg-brand-soft">
+            <Image src={photos.hero} alt="Golden Nails storefront at 7752 Hwy 55 in Golden Valley" fill priority placeholder="blur"
+              sizes="(max-width: 1024px) 85vw, 520px" className="object-cover" />
+          </motion.div>
+          <motion.div {...wipe(0.3)} className="absolute bottom-0 left-0 w-[44%] aspect-[3/4] overflow-hidden rounded-[1.5rem] border-[6px] border-cream bg-brand-soft">
+            <Image src={photos.interior11} alt="Black French tip nails by our team" fill priority placeholder="blur"
+              sizes="(max-width: 1024px) 40vw, 230px" className="object-cover rounded-[1.125rem]" />
+          </motion.div>
+        </div>
       </div>
     </section>
   );

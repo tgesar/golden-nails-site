@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
+import { press } from '@/utils/press';
 
 const servicesData = {
   'Manicure/Pedicure': {
@@ -71,8 +72,8 @@ export default function ServicesDropdown() {
     <div className="max-w-4xl mx-auto">
       <div role="tablist" aria-label="Service categories" className="flex gap-2 overflow-x-auto no-scrollbar pb-2 justify-start md:justify-center">
         {categories.map((c) => (
-          <button key={c} role="tab" aria-selected={selected === c} onClick={() => setSelected(c)}
-            className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-medium transition active:scale-[.97] ${
+          <button key={c} role="tab" aria-selected={selected === c} {...press(() => setSelected(c))}
+            className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-medium transition-colors ${
               selected === c ? 'bg-ink text-white border-ink' : 'bg-white text-ink/70 border-ink/10 hover:border-brand hover:text-ink'
             }`}>
             {c}
@@ -82,9 +83,9 @@ export default function ServicesDropdown() {
 
       <div className="card mt-6 p-6 md:p-10">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={selected} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+          <motion.div key={selected} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
             <h3 className="font-display text-2xl md:text-3xl font-semibold">{selected}</h3>
-            <p className="mt-1 text-ink/60">{current.description}</p>
+            <p className="mt-1 text-ink/75">{current.description}</p>
 
             <ul className="mt-6 divide-y divide-ink/10">
               {current.services.map((s) => (
@@ -97,8 +98,8 @@ export default function ServicesDropdown() {
             </ul>
 
             <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-              <p className="text-sm text-ink/55">Prices include tax. A “+” means the final price depends on the service.</p>
-              <Link href="/booking" className="btn btn-primary">Book this service</Link>
+              <p className="text-sm text-ink/70">A “+” means the final price depends on the service.</p>
+              <Link href="/booking" className="btn btn-primary shrink-0">Book an appointment</Link>
             </div>
           </motion.div>
         </AnimatePresence>

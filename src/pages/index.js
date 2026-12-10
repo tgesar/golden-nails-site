@@ -2,7 +2,7 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FaRegHeart, FaRegCalendarCheck, FaRegClock, FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa';
 import Hero from '@/components/Hero';
 import Reveal from '@/components/Reveal';
 import OpenStatus from '@/components/OpenStatus';
@@ -10,23 +10,24 @@ import ServicesDropdown from '@/components/ServicesDropdown';
 import TestimonialsCarousel from '@/components/TestimonialsCarousel';
 import HoursList from '@/components/HoursList';
 import { SITE_URL, OG_IMAGE } from '@/utils/site';
+import { photos } from '@/utils/images';
 
 // Photos shown on the home page (files live in /public/images).
 const work = [
-  ['interior9.png', 'Pink nails with a rose tattoo'],
-  ['interior11.png', 'Black French tip nails'],
-  ['interior10.png', 'Deep red nails'],
-  ['interior12.png', 'Nude nails with a heart'],
-  ['interior13.png', 'Navy and silver nails'],
-  ['interior14.png', 'Glitter holiday nails'],
+  [photos.interior9, 'Pink nails with a rose tattoo'],
+  [photos.interior11, 'Black French tip nails'],
+  [photos.interior10, 'Deep red nails'],
+  [photos.interior12, 'Nude nails with a heart'],
+  [photos.interior13, 'Navy and silver nails'],
+  [photos.interior14, 'Glitter holiday nails'],
 ];
-// [file, alt text, grid span on desktop]
+// [photo, alt text, grid span on desktop]
 const salon = [
-  ['interior3.png', 'Pedicure chairs and shop floor', 'md:col-span-2 md:row-span-2'],
-  ['interior1.png', 'Vanity with orchids', ''],
-  ['interior6.png', 'OPI polish display', ''],
-  ['interior5.png', 'Spa pedicure chair', ''],
-  ['interior8.png', 'Pedicure row with bubble wall', ''],
+  [photos.interior3, 'Pedicure chairs and shop floor', 'col-span-2 aspect-[3/2] md:row-span-2'],
+  [photos.interior1, 'Vanity with orchids', 'aspect-[4/5]'],
+  [photos.interior6, 'OPI polish display', 'aspect-[4/5]'],
+  [photos.interior5, 'Spa pedicure chair', 'aspect-[4/5]'],
+  [photos.interior8, 'Pedicure row with bubble wall', 'aspect-[4/5]'],
 ];
 
 export default function Home() {
@@ -96,68 +97,45 @@ export default function Home() {
         {/* HERO */}
         <Hero />
 
-        {/* WHY US */}
-        <section className="px-5 sm:px-8">
-          <div className="max-w-5xl mx-auto grid gap-3 sm:grid-cols-3">
-            {[
-              [FaRegHeart, 'Family-owned since 2008', 'A tight-knit local team that treats you like family.'],
-              [FaRegCalendarCheck, 'Book online 24/7', 'Pick your time with live availability, no calls needed.'],
-              [FaRegClock, 'Walk-ins welcome', 'Stop by anytime during open hours. Weekends fill up fast.'],
-            ].map(([Icon, title, text], i) => (
-              <Reveal key={title} delay={i * 0.07}>
-                <div className="flex gap-4 rounded-2xl bg-white border border-ink/5 shadow-soft p-5 h-full">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-deep"><Icon /></span>
-                  <div><p className="font-semibold">{title}</p><p className="text-sm text-ink/60 mt-0.5">{text}</p></div>
-                </div>
+        {/* OUR WORK */}
+        <section>
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-8">
+              <h2 className="section-title">Recent work from our chairs</h2>
+              <Link href="/booking" className="btn btn-ghost">Book yours</Link>
+            </Reveal>
+          </div>
+          <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory px-5 sm:px-8 pb-2 lg:justify-center">
+            {work.map(([photo, alt], i) => (
+              <Reveal mask key={alt} delay={Math.min(i, 3) * 0.06} className="relative shrink-0 snap-center w-[68vw] sm:w-64 aspect-[3/4] overflow-hidden rounded-3xl shadow-soft bg-brand-soft group">
+                <Image src={photo} alt={alt} fill placeholder="blur" sizes="(max-width: 640px) 68vw, 256px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105" />
               </Reveal>
             ))}
           </div>
         </section>
 
         {/* SERVICES */}
-        <section id="services" className="px-5 sm:px-8 pt-24">
+        <section id="services" className="px-5 sm:px-8 pt-20 md:pt-28">
           <div className="max-w-6xl mx-auto">
             <Reveal className="text-center mb-10">
-              <p className="eyebrow mb-3">The menu</p>
               <h2 className="section-title">Services &amp; prices</h2>
-              <p className="mt-4 text-lg text-ink/60">Pick a category to see everything we offer.</p>
+              <p className="mt-4 text-lg text-ink/75">Tax is included in every price.</p>
             </Reveal>
             <ServicesDropdown />
           </div>
         </section>
 
-        {/* OUR WORK */}
-        <section className="pt-24">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-8">
-              <div>
-                <p className="eyebrow mb-3">Our work</p>
-                <h2 className="section-title">Fresh from the chair</h2>
-              </div>
-              <Link href="/booking" className="btn btn-ghost">Book yours</Link>
-            </Reveal>
-          </div>
-          <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory px-5 sm:px-8 pb-2 lg:justify-center">
-            {work.map(([src, alt]) => (
-              <div key={src} className="relative shrink-0 snap-center w-[68vw] sm:w-64 aspect-[3/4] overflow-hidden rounded-3xl shadow-soft bg-brand-soft group">
-                <Image src={`/images/${src}`} alt={alt} fill sizes="(max-width: 640px) 68vw, 256px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105" />
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* THE SALON */}
-        <section className="px-5 sm:px-8 pt-24">
+        <section className="px-5 sm:px-8 pt-20 md:pt-28">
           <div className="max-w-7xl mx-auto">
             <Reveal className="text-center mb-10">
-              <p className="eyebrow mb-3">The salon</p>
-              <h2 className="section-title">Relax. We've got this.</h2>
+              <h2 className="section-title">Inside the salon</h2>
             </Reveal>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 md:auto-rows-[190px]">
-              {salon.map(([src, alt, span]) => (
-                <Reveal key={src} className={`relative overflow-hidden rounded-3xl bg-brand-soft shadow-soft aspect-[4/5] md:aspect-auto ${span}`}>
-                  <Image src={`/images/${src}`} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw"
+              {salon.map(([photo, alt, span]) => (
+                <Reveal mask key={alt} className={`relative overflow-hidden rounded-3xl bg-brand-soft shadow-soft md:aspect-auto ${span}`}>
+                  <Image src={photo} alt={alt} fill placeholder="blur" sizes={span.includes('col-span-2') ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 50vw, 25vw'}
                     className="object-cover transition-transform duration-500 hover:scale-105" />
                 </Reveal>
               ))}
@@ -166,7 +144,7 @@ export default function Home() {
         </section>
 
         {/* HOURS + VISIT */}
-        <section className="px-5 sm:px-8 pt-24">
+        <section className="px-5 sm:px-8 pt-20 md:pt-28">
           <div className="max-w-5xl mx-auto grid gap-5 md:grid-cols-2">
             <Reveal>
               <div className="card p-8 h-full">
@@ -182,10 +160,10 @@ export default function Home() {
                 <h2 className="font-display text-2xl md:text-3xl font-semibold mb-5">Visit us</h2>
                 <ul className="space-y-4 text-[17px]">
                   <li className="flex gap-3"><FaMapMarkerAlt className="mt-1.5 text-brand-deep shrink-0" /> 7752 Hwy 55, Golden Valley, MN 55427</li>
-                  <li className="flex gap-3"><FaPhoneAlt className="mt-1.5 text-brand-deep shrink-0" /> <a href="tel:+17637464049" className="hover:text-brand-deep">(763) 746-4049</a></li>
+                  <li className="flex gap-3 tabular-nums"><FaPhoneAlt className="mt-1.5 text-brand-deep shrink-0" /> <a href="tel:+17637464049" className="underline decoration-ink/20 underline-offset-4 hover:text-brand-deep">(763) 746-4049</a></li>
                 </ul>
                 <div className="mt-auto pt-8 flex flex-wrap gap-3">
-                  <Link href="/location" className="btn btn-primary">Get directions</Link>
+                  <Link href="/location" className="btn btn-dark">Get directions</Link>
                   <a href="tel:+17637464049" className="btn btn-ghost">Call us</a>
                 </div>
               </div>
@@ -194,10 +172,9 @@ export default function Home() {
         </section>
 
         {/* TESTIMONIALS */}
-        <section className="px-5 sm:px-8 pt-24">
+        <section className="px-5 sm:px-8 pt-20 md:pt-28">
           <div className="max-w-6xl mx-auto">
             <Reveal className="text-center mb-10">
-              <p className="eyebrow mb-3">Reviews</p>
               <h2 className="section-title">What our clients say</h2>
             </Reveal>
             <TestimonialsCarousel />
@@ -205,15 +182,14 @@ export default function Home() {
         </section>
 
         {/* FINAL CTA */}
-        <section className="px-5 sm:px-8 pt-24">
+        <section className="px-5 sm:px-8 pt-20 md:pt-28">
           <Reveal>
             <div className="max-w-5xl mx-auto rounded-[2rem] bg-ink text-white text-center px-6 py-14 md:py-20 relative overflow-hidden">
-              <div aria-hidden className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
-              <h2 className="relative font-display text-3xl md:text-5xl font-semibold">Ready for fresh nails?</h2>
-              <p className="relative mt-4 text-white/70 text-lg">Book in under a minute, or walk in today.</p>
+                            <h2 className="relative font-display text-3xl md:text-5xl font-semibold">Ready for fresh nails?</h2>
+              <p className="relative mt-4 text-white/80 text-lg">Book in under a minute, or walk in today.</p>
               <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-                <Link href="/booking" className="btn btn-gold text-lg !px-8 !py-4">Book an appointment</Link>
-                <a href="tel:+17637464049" className="btn border border-white/25 text-white hover:bg-white/10 text-lg !px-8 !py-4">Call (763) 746-4049</a>
+                <Link href="/booking" className="btn btn-primary text-lg !px-8 !py-4">Book an appointment</Link>
+                <a href="tel:+17637464049" className="btn border border-white/25 text-white hover:bg-white/10 text-lg !px-8 !py-4 tabular-nums">Call (763) 746-4049</a>
               </div>
             </div>
           </Reveal>

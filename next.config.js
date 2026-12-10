@@ -23,7 +23,9 @@ const nextConfig = {
     NEXTAUTH_URL: process.env.NEXTAUTH_URL,
   },
   images: {
-    domains: [], // Add domains here if you host images externally
+    // Phones get small AVIF/WebP files instead of the original full-size photos.
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
 };
 

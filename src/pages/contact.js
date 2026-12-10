@@ -56,7 +56,7 @@ export default function Contact() {
       <Seo title="Contact Golden Nails | Golden Valley, MN" description="Questions or special requests? Call (763) 746-4049, email goldennailsgv@gmail.com, or send us a message. Golden Nails, 7752 Hwy 55, Golden Valley." path="/contact" />
       <div className="relative max-w-6xl mx-auto px-5 sm:px-6 pt-28 md:pt-36 pb-10">
         <div className="mb-12">
-          <PageHeader eyebrow="Say hello" title="Contact us">
+          <PageHeader title="Contact us">
             Have a question or special request? Send us a message or reach us directly.
           </PageHeader>
         </div>
@@ -70,70 +70,75 @@ export default function Contact() {
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-semibold text-ink mb-1.5">First Name</label>
+                <label htmlFor="c-firstName" className="block text-sm font-semibold text-ink mb-1.5">First name</label>
                 <input
                   type="text"
+                  id="c-firstName"
                   name="firstName"
                   value={form.firstName}
                   onChange={handleChange}
                   className="field"
-                  placeholder="Jane"
+                  autoComplete="given-name"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-ink mb-1.5">Last Name</label>
+                <label htmlFor="c-lastName" className="block text-sm font-semibold text-ink mb-1.5">Last name</label>
                 <input
                   type="text"
+                  id="c-lastName"
                   name="lastName"
                   value={form.lastName}
                   onChange={handleChange}
                   className="field"
-                  placeholder="Doe"
+                  autoComplete="family-name"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink mb-1.5">Email</label>
+              <label htmlFor="c-email" className="block text-sm font-semibold text-ink mb-1.5">Email</label>
               <input
                 type="email"
-                name="email"
+                id="c-email"
+                  name="email"
                 value={form.email}
                 onChange={handleChange}
                 className="field"
-                placeholder="you@example.com"
+                autoComplete="email"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink mb-1.5">Subject</label>
+              <label htmlFor="c-subject" className="block text-sm font-semibold text-ink mb-1.5">Subject</label>
               <input
                 type="text"
-                name="subject"
+                id="c-subject"
+                  name="subject"
                 value={form.subject}
                 onChange={handleChange}
                 className="field"
-                placeholder="Booking question, special request, etc."
+                placeholder="Booking question, special request"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-ink mb-1.5">Message</label>
+              <label htmlFor="c-message" className="block text-sm font-semibold text-ink mb-1.5">Message</label>
               <textarea
-                name="message"
+                id="c-message"
+                  name="message"
                 rows="6"
                 value={form.message}
                 onChange={handleChange}
                 className="field"
-                placeholder="Write your message here..."
-              />
+                              />
             </div>
 
             {status.msg && (
               <div
+                role={status.type === 'success' ? 'status' : 'alert'}
                 className={`rounded-xl px-4 py-3 text-sm ${
                   status.type === 'success'
-                    ? 'bg-green-50 text-green-700 border border-green-200'
+                    ? 'bg-green-50 text-green-800 border border-green-200 animate-confirm'
                     : 'bg-red-50 text-red-700 border border-red-200'
                 }`}
               >
@@ -146,21 +151,21 @@ export default function Contact() {
               disabled={loading}
               className="btn btn-primary w-full"
             >
-              {loading ? 'Sending…' : 'Send Message'}
+              {loading ? 'Sending…' : 'Send message'}
             </button>
           </form>
 
           {/* INFO CARD */}
           <div className="card p-6 md:p-8">
             <h2 className="font-display text-2xl font-semibold mb-6">Contact details</h2>
-            <div className="space-y-4 text-neutral-800">
+            <div className="space-y-4 text-ink">
               <div className="flex items-center gap-3">
                 <FaEnvelope className="text-brand-deep" />
-                <span>goldennailsgv@gmail.com</span>
+                <a href="mailto:goldennailsgv@gmail.com" className="underline decoration-ink/20 underline-offset-4 hover:text-brand-deep break-all">goldennailsgv@gmail.com</a>
               </div>
               <div className="flex items-center gap-3">
                 <FaPhoneAlt className="text-brand-deep" />
-                <span>(763) 746-4049</span>
+                <a href="tel:+17637464049" className="tabular-nums underline decoration-ink/20 underline-offset-4 hover:text-brand-deep">(763) 746-4049</a>
               </div>
               <a
                 href="https://www.facebook.com/golden.nails.96"
@@ -169,7 +174,7 @@ export default function Contact() {
                 className="flex items-center gap-3 hover:text-brand-deep"
               >
                 <FaFacebookF className="text-brand-deep" />
-                <span>Facebook Page</span>
+                <span className="underline decoration-ink/20 underline-offset-4">Facebook page</span>
               </a>
               <div className="flex items-center gap-3">
                 <FaMapMarkerAlt className="text-brand-deep" />
@@ -177,7 +182,7 @@ export default function Contact() {
               </div>
               <div className="flex items-start gap-3">
                 <FaClock className="text-brand-deep mt-1" />
-                <div className="space-y-1">
+                <div className="space-y-1 tabular-nums">
                   <div>Mon–Fri: 10 AM–8 PM</div>
                   <div>Sat: 9 AM–6 PM</div>
                   <div>Sun: 12 PM–5 PM</div>

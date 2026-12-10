@@ -11,8 +11,8 @@ export default function Booking() {
       <section className="pt-28 md:pt-36 pb-10">
         <div className="max-w-3xl mx-auto px-5 sm:px-6">
           <div className="mb-10">
-            <PageHeader eyebrow="Reserve your spot" title="Book an appointment">
-              Choose a date, pick a time, and confirm your details. Availability updates in real time.
+            <PageHeader title="Book an appointment">
+              Four quick steps. Open times come straight from our calendar.
             </PageHeader>
           </div>
 

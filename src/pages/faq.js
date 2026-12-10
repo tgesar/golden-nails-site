@@ -100,7 +100,7 @@ export default function FAQ() {
       <div className="relative">
         <div className="relative max-w-3xl mx-auto px-5 sm:px-6 pt-28 md:pt-36 pb-10">
           <div className="mb-12">
-            <PageHeader eyebrow="Help" title="Frequently asked questions">
+            <PageHeader title="Frequently asked questions">
               Quick answers to the things we’re asked most.
             </PageHeader>
           </div>
@@ -154,7 +154,7 @@ export default function FAQ() {
             })}
           </div>
 
-          <p className="text-center text-ink/55 mt-10">
+          <p className="text-center text-ink/70 mt-10">
             Still have questions?{' '}
             <a href="/contact" className="underline decoration-brand underline-offset-4 hover:text-ink">
               Contact us

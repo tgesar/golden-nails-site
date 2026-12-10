@@ -1,5 +1,18 @@
 // src/components/BookingFormCompact.js
 import React, { useEffect, useMemo, useState } from 'react';
+import { press } from '@/utils/press';
+
+// Availability from the last few minutes is shown instantly, then refreshed.
+const CACHE_KEY = 'gn-availability';
+const CACHE_MS = 5 * 60 * 1000;
+
+function Step({ n, children }) {
+  return (
+    <p className="flex items-center gap-3 text-lg font-semibold mb-3">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white text-sm tabular-nums">{n}</span>{children}
+    </p>
+  );
+}
 
 /* ---------- Helpers ---------- */
 // Return YYYY-MM-DD for a given ISO time in a specific time zone
@@ -106,26 +119,37 @@ export default function BookingFormCompact() {
 
   // Load availability
   useEffect(() => {
+    let cancelled = false;
+    const show = (available) => {
+      setSlots(available);
+      // Pick the first available date, unless the visitor already chose one.
+      const first = Object.keys(groupByDate(available))[0];
+      if (first) setDate((d) => d || first);
+      setLoading(false);
+    };
+
+    // 1) Show what we saw a moment ago, so the page is usable right away.
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.at < CACHE_MS) show(cached.available);
+    } catch {}
+
+    // 2) Always fetch the latest in the background.
     (async () => {
       try {
-        setLoading(true);
-        setError('');
         const res = await fetch('/api/freeBusy');
+        if (!res.ok) throw new Error(`Availability request failed (${res.status})`);
         const data = await res.json();
+        if (cancelled) return;
         const available = Array.isArray(data.available) ? data.available : [];
-        setSlots(available);
-
-        // Pick first available date by default
-        const byDate = groupByDate(available);
-        const first = Object.keys(byDate)[0];
-        if (first) setDate(first);
+        show(available);
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), available })); } catch {}
       } catch (e) {
         console.error(e);
-        setError('Failed to load availability.');
-      } finally {
-        setLoading(false);
+        if (!cancelled) { setError('We couldn’t load open times. Please refresh, or call (763) 746-4049.'); setLoading(false); }
       }
     })();
+    return () => { cancelled = true; };
   }, []);
 
   const byDate = useMemo(() => groupByDate(slots), [slots]);
@@ -167,6 +191,9 @@ export default function BookingFormCompact() {
       setBooked({ service, when: `${fmtDateLabelLocal(date)} at ${fmtTime(time.start)}`, email });
       setFirstName(''); setLastName(''); setEmail(''); setPhone('');
       setService(''); setTime(null);
+      // That time is taken now, so drop it from the list and the cache.
+      setSlots((all) => all.filter((x) => x.start !== startDateTime));
+      try { sessionStorage.removeItem(CACHE_KEY); } catch {}
     } catch (err) {
       console.error(err);
       setError(err.message || 'Booking failed.');
@@ -177,20 +204,14 @@ export default function BookingFormCompact() {
 
   if (booked)
     return (
-      <div className="text-center py-8">
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-100 text-emerald-700 text-4xl animate-[pop_.5s_ease-out]">✓</div>
+      <div className="text-center py-8" role="status">
+        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-100 text-emerald-700 text-4xl animate-[pop_.5s_ease-out,confirm_.9s_.3s_ease-out]">✓</div>
         <h2 className="font-display text-3xl font-semibold mt-6">You're booked!</h2>
         <p className="mt-3 text-lg text-ink/70">{booked.service}<br /><strong className="text-ink">{booked.when}</strong></p>
-        <p className="mt-4 text-ink/55">A confirmation and calendar invite will be sent to {booked.email}.</p>
+        <p className="mt-4 text-ink/70">A confirmation and calendar invite will be sent to {booked.email}.</p>
         <button type="button" onClick={() => setBooked(null)} className="btn btn-ghost mt-8">Book another appointment</button>
       </div>
     );
-
-  const Step = ({ n, children }) => (
-    <p className="flex items-center gap-3 text-lg font-semibold mb-3">
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white text-sm">{n}</span>{children}
-    </p>
-  );
 
   return (
     <form onSubmit={onSubmit} className="space-y-10">
@@ -205,11 +226,11 @@ export default function BookingFormCompact() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => { setActiveCategory(cat); setService(''); }}
-                className={`whitespace-nowrap rounded-full border px-5 py-3 text-[15px] font-medium transition active:scale-[.97] ${
+                {...press(() => { setActiveCategory(cat); setService(''); })}
+                className={`whitespace-nowrap rounded-full border px-5 py-3 text-[15px] font-medium transition-colors ${
                   active
                     ? 'bg-ink text-white border-ink'
-                    : 'bg-white text-ink/70 border-ink/10 hover:border-brand hover:text-ink'
+                    : 'bg-white text-ink/75 border-ink/10 hover:border-brand hover:text-ink'
                 }`}
               >
                 {cat}
@@ -225,9 +246,9 @@ export default function BookingFormCompact() {
               <button
                 key={i}
                 type="button"
-                onClick={() => setService(item.name)}
+                {...press(() => setService(item.name))}
                 aria-pressed={active}
-                className={`text-left rounded-2xl border px-4 py-3.5 min-h-[64px] transition active:scale-[.98] ${
+                className={`text-left rounded-2xl border px-4 py-3.5 min-h-[64px] transition-colors ${
                   active
                     ? 'bg-brand-soft border-brand ring-2 ring-brand/40'
                     : 'bg-white border-ink/10 hover:border-brand'
@@ -255,7 +276,7 @@ export default function BookingFormCompact() {
           max={Object.keys(byDate).slice(-1)[0] || undefined}
         />
         {date && (
-          <div className="mt-2 text-sm text-ink/60">
+          <div className="mt-2 text-sm text-ink/75">
             Showing times for {fmtDateLabelLocal(date)}
           </div>
         )}
@@ -264,9 +285,16 @@ export default function BookingFormCompact() {
       {/* 3) Time buttons */}
       <div>
         <Step n="3">Pick a time</Step>
-        {loading && <div className="text-ink/55">Loading availability…</div>}
-        {!loading && date && (timesForDate?.length ?? 0) === 0 && (
-          <div className="text-ink/55">No times available for this date. Try another day.</div>
+        {loading && (
+          <div className="flex flex-wrap gap-2" role="status" aria-label="Loading open times">
+            {Array.from({ length: 8 }).map((_, i) => <span key={i} className="skeleton h-[50px] w-[92px]" />)}
+          </div>
+        )}
+        {!loading && !error && slots.length === 0 && (
+          <div className="text-ink/70">No open times online right now. Please call (763) 746-4049.</div>
+        )}
+        {!loading && slots.length > 0 && date && (timesForDate?.length ?? 0) === 0 && (
+          <div className="text-ink/70">No times available for this date. Try another day.</div>
         )}
         <div className="flex flex-wrap gap-2">
           {(timesForDate || []).map((slot, i) => {
@@ -275,9 +303,9 @@ export default function BookingFormCompact() {
               <button
                 type="button"
                 key={i}
-                onClick={() => setTime(slot)}
+                {...press(() => setTime(slot))}
                 aria-pressed={active}
-                className={`rounded-xl border px-4 py-3 min-w-[92px] text-[15px] font-medium transition active:scale-[.97] ${
+                className={`rounded-xl border px-4 py-3 min-w-[92px] text-[15px] font-medium tabular-nums transition-colors ${
                   active
                     ? 'bg-ink text-white border-ink'
                     : 'bg-white text-ink border-ink/10 hover:border-brand'
@@ -310,9 +338,9 @@ export default function BookingFormCompact() {
       <button
         type="submit"
         className="btn btn-primary w-full !py-4 text-lg"
-        disabled={loading || submitting}
+        disabled={submitting}
       >
-        {submitting ? 'Booking…' : loading ? 'Loading…' : 'Book appointment'}
+        {submitting ? 'Booking…' : time && service ? `Book ${fmtTime(time.start)} on ${fmtDateLabelLocal(date)}` : 'Book appointment'}
       </button>
     </form>
   );

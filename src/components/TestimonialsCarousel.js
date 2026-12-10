@@ -29,11 +29,11 @@ export default function TestimonialsCarousel() {
         {testimonials.map((t, idx) => (
           <Reveal key={idx} delay={idx * 0.08} className="h-full">
             <figure className="card h-full p-7 flex flex-col">
-              <p className="text-brand text-lg tracking-widest" aria-label="5 out of 5 stars">{t.stars}</p>
+              <p className="text-brand-deep text-lg tracking-widest" aria-label="5 out of 5 stars">{t.stars}</p>
               <blockquote className="mt-3 text-[17px] leading-relaxed text-ink/80 flex-1">“{t.quote}”</blockquote>
               <figcaption className="mt-6 pt-5 border-t border-ink/10">
                 <p className="font-semibold">{t.name}</p>
-                <p className="text-sm text-ink/55">{t.services}</p>
+                <p className="text-sm text-ink/70">{t.services}</p>
               </figcaption>
             </figure>
           </Reveal>
