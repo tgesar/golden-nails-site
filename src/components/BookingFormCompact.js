@@ -1,6 +1,7 @@
 // src/components/BookingFormCompact.js
 import React, { useEffect, useMemo, useState } from 'react';
 import { press } from '@/utils/press';
+import { SERVICES } from '@/utils/priceList';
 
 // Availability from the last few minutes is shown instantly, then refreshed.
 const CACHE_KEY = 'gn-availability';
@@ -51,48 +52,8 @@ function fmtTime(iso) {
   });
 }
 
-/* ---------- Services (categories + items) ---------- */
-const servicesData = {
-  'Manicure/Pedicure': [
-    { name: 'Basic Manicure', price: '$32' },
-    { name: 'Basic Manicure Gel', price: '$42' },
-    { name: 'Express Pedicure Gel', price: '$50' },
-  ],
-  Waxing: [
-    { name: 'Eyebrows', price: '$15+' },
-      { name: 'Eyebrow and Lip', price: '$25+' },
-      { name: 'Chin', price: '$15+' },
-      { name: 'Underarms', price: '$30+' },
-      { name: 'Face Wax', price: '$40+' },
-  ],
-  'Add-Ons': [
-    { name: 'Color (Dip Powder)', price: '$50+' },
-      { name: 'French (Dip Powder)', price: '$55+' },
-      { name: 'Gel Nail Polish Change', price: '$25+' },
-      { name: 'Gel Toe Polish Change', price: '$35+' },
-      { name: 'Regular Nail Polish Change', price: '$15+' },
-      { name: 'Regular Toe Polish Change', price: '$20+' },
-      { name: 'Nail Repair', price: '$5+' },
-      { name: 'Nail Design', price: '$5+' },
-      { name: 'Callus Removal', price: '$5' },
-      { name: 'Nail Removal', price: '$20+' },
-  ],
-  'Full Set': [
-    { name: 'Gel Powder', price: '$50' },
-      { name: 'Ombre', price: '$70' },
-      { name: 'Liquid Gel', price: '$55' },
-      { name: 'Pink & White Powder', price: '$70' },
-      { name: 'Pink & White Liquid', price: '$80' },
-      { name: 'Overlay Gel Powder', price: '$45' },
-  ],
-  'Fill In': [
-    { name: 'Gel Powder', price: '$40' },
-      { name: 'Liquid Gel', price: '$45' },
-      { name: 'Pink & White Powder', price: '$60' },
-      { name: 'Ombre', price: '$60' },
-      { name: 'Pink & White Liquid', price: '$75' },
-  ],
-};
+/* ---------- Services: shared price list, reduced to { category: [items] } ---------- */
+const servicesData = Object.fromEntries(Object.entries(SERVICES).map(([cat, v]) => [cat, v.services]));
 const serviceCategories = Object.keys(servicesData);
 
 /* ---------- Component ---------- */

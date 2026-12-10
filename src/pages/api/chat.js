@@ -1,96 +1,75 @@
 // pages/api/chat.js
+// The site's chat assistant. It uses a free AI account (Groq) when a key is set,
+// and falls back to built-in answers whenever the AI is missing, out of free
+// quota, slow or failing. It never returns an error to the visitor.
+import { systemPrompt, localAnswer } from '@/utils/chatKnowledge';
+
+const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL = process.env.CHAT_MODEL || 'openai/gpt-oss-20b';
+
+// Limits that keep usage tiny, so the free allowance is hard to exhaust.
+const MAX_CHARS = 400;      // per message
+const MAX_TURNS = 8;        // most recent messages sent to the AI
+const MAX_PER_MINUTE = 8;   // per visitor
+const TIMEOUT_MS = 8000;
+
+const recent = new Map(); // visitor -> timestamps (best effort; resets when the server sleeps)
+function tooMany(ip) {
+  const now = Date.now();
+  const list = (recent.get(ip) || []).filter((t) => now - t < 60000);
+  list.push(now);
+  recent.set(ip, list);
+  if (recent.size > 500) recent.clear();
+  return list.length > MAX_PER_MINUTE;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const { messages } = req.body || {};
   if (!Array.isArray(messages)) return res.status(400).json({ error: 'Invalid payload' });
 
-  const siteContext = `
-You are the helpful assistant for Golden Nails (Golden Valley, MN).
-Answer briefly and clearly. If asked to book, guide the user to the Booking page at /booking.
-If asked anything unrelated to this salon, politely decline and bring the user back to salon info.
+  // Keep only real user/assistant text, trimmed to size.
+  const clean = messages
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_CHARS) }))
+    .slice(-MAX_TURNS);
+  const question = [...clean].reverse().find((m) => m.role === 'user')?.content;
+  if (!question) return res.status(400).json({ error: 'Invalid payload' });
 
-Business info:
-- Address: 7752 Hwy 55, Golden Valley, MN 55427
-- Email: goldennailsgv@gmail.com
-- Phone: (763) 746-4049
-- Facebook: https://www.facebook.com/golden.nails.96
-- Hours (America/Chicago):
-  Mon-Fri: 10 AM-8 PM
-  Sat: 9 AM-6 PM
-  Sun: 12 PM-5 PM
+  const fallback = () => res.status(200).json({ reply: localAnswer(question), source: 'built-in' });
 
-Services & prices (exact):
-Manicure/Pedicure
-- Basic Manicure $32
-- Basic Manicure Gel $42
-- Express Pedicure $50
-- Express Pedicure Gel $50
+  const key = process.env.GROQ_API_KEY;
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  if (!key || tooMany(ip)) return fallback();
 
-Waxing
-- Eyebrows $15+
-- Eyebrow and Lip $25+
-- Chin $15+
-- Underarms $30+
-- Face Wax $40+
-
-Add-ons
-- Color (Dip Powder) $50+
-- French (Dip Powder) $55+
-- Gel Nail Polish Change $25+
-- Gel Toe Polish Change $35+
-- Regular Nail Polish Change $15+
-- Regular Toe Polish Change $20+
-- Nail Repair $5+
-- Nail Design $5+
-- Callus Removal $5
-- Nail Removal $20+
-
-Full Set
-- Gel Powder $50
-- Ombre $70
-- Liquid Gel $55
-- Pink & White Powder $70
-- Pink & White Liquid $80
-- Overlay Gel Powder $45
-
-Fill In
-- Gel Powder $40
-- Liquid Gel $45
-- Pink & White Powder $60
-- Ombre $60
-- Pink & White Liquid $75
-`;
-
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (!openaiKey) return res.status(500).json({ error: 'Missing OPENAI_API_KEY' });
-
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch(API_URL, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openaiKey}`,
-        'Content-Type': 'application/json',
-      },
+      signal: controller.signal,
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'gpt-3.5-turbo',
-        messages: [
-          { role: 'system', content: siteContext },
-          ...messages.map(m => ({ role: m.role, content: m.content })),
-        ],
-        temperature: 0.2,
-        max_tokens: 400,
+        model: MODEL,
+        messages: [{ role: 'system', content: systemPrompt() }, ...clean],
+        temperature: 0.1,
+        max_tokens: 250,
       }),
     });
-
+    if (!response.ok) {
+      // 429 = free quota used up for now. Any failure falls back quietly.
+      console.error('Chat AI unavailable:', response.status);
+      return fallback();
+    }
     const data = await response.json();
     const reply = data?.choices?.[0]?.message?.content?.trim();
-    if (!reply) {
-      return res.status(500).json({ error: 'No reply from model' });
-    }
-    return res.status(200).json({ reply });
+    if (!reply) return fallback();
+    return res.status(200).json({ reply: reply.slice(0, 1200), source: 'ai' });
   } catch (e) {
-    console.error('Chat API error:', e);
-    return res.status(500).json({ error: 'Chat backend error' });
+    console.error('Chat AI error:', e?.name || e);
+    return fallback();
+  } finally {
+    clearTimeout(timer);
   }
 }
