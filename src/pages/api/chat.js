@@ -1,13 +1,20 @@
 // pages/api/chat.js
-// The site's chat assistant. It uses a free AI account (Groq) when a key is set,
-// and falls back to built-in answers whenever the AI is missing, out of free
-// quota, slow or failing. It never returns an error to the visitor.
+// The site's chat assistant. By default it answers from built-in rules over the
+// site's own hours, prices and FAQ, which costs nothing and needs no account.
+//
+// Optional: to add an AI model later, set all three of these in Vercel. Any
+// provider with an OpenAI-style chat endpoint works. If one is missing, or the
+// AI is slow, failing or out of quota, the built-in answers are used instead.
+//   CHAT_API_URL   full chat-completions address of the provider
+//   CHAT_API_KEY   the key from that provider
+//   CHAT_MODEL     the model name
+// The visitor never sees an error.
 import { systemPrompt, localAnswer } from '@/utils/chatKnowledge';
 
-const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = process.env.CHAT_MODEL || 'openai/gpt-oss-20b';
+const API_URL = process.env.CHAT_API_URL;
+const MODEL = process.env.CHAT_MODEL;
 
-// Limits that keep usage tiny, so the free allowance is hard to exhaust.
+// Limits that keep usage tiny, so a free allowance is hard to exhaust.
 const MAX_CHARS = 400;      // per message
 const MAX_TURNS = 8;        // most recent messages sent to the AI
 const MAX_PER_MINUTE = 8;   // per visitor
@@ -39,9 +46,9 @@ export default async function handler(req, res) {
 
   const fallback = () => res.status(200).json({ reply: localAnswer(question), source: 'built-in' });
 
-  const key = process.env.GROQ_API_KEY;
+  const key = process.env.CHAT_API_KEY;
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (!key || tooMany(ip)) return fallback();
+  if (!key || !API_URL || !MODEL || tooMany(ip)) return fallback();
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
